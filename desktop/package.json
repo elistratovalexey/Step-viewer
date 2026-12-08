@@ -25,14 +25,35 @@
     "appId": "com.stepviewer.desktop",
     "productName": "STEP Viewer",
     "publish": null,
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.cjs", "preload.cjs", "renderer/**/*", "build/icon.ico", "build/icon.png"],
-    "asarUnpack": ["renderer/lib/*.wasm"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "renderer/**/*",
+      "build/icon.ico",
+      "build/icon.png"
+    ],
+    "asarUnpack": [
+      "renderer/lib/*.wasm"
+    ],
     "win": {
       "icon": "build/icon.ico",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "artifactName": "StepViewer-${version}-${arch}.${ext}"
     },
@@ -45,7 +66,9 @@
       "shortcutName": "STEP Viewer",
       "deleteAppDataOnUninstall": false
     },
-    "portable": { "artifactName": "StepViewer-${version}-portable.${ext}" },
+    "portable": {
+      "artifactName": "StepViewer-${version}-portable.${ext}"
+    },
     "linux": {
       "icon": "build/icon.png",
       "category": "Graphics",
@@ -53,9 +76,12 @@
       "description": "Viewer for STEP, IGES and BREP models with assembly tree, vertex and edge snapping, distance, angle, minimum-distance and radius measurements, section planes and STL/STEP export. All processing is local.",
       "maintainer": "Alex Elistratov <elistratov.alexey@gmail.com>",
       "target": [
-        { "target": "deb", "arch": ["x64"] },
-        { "target": "AppImage", "arch": ["x64"] },
-        { "target": "tar.gz", "arch": ["x64"] }
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "desktop": {
         "entry": {
@@ -84,6 +110,14 @@
         "xdg-utils"
       ]
     },
-    "appImage": { "artifactName": "StepViewer-${version}-${arch}.${ext}" }
+    "appImage": {
+      "artifactName": "StepViewer-${version}-${arch}.${ext}"
+    },
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US",
+      "ru"
+    ],
+    "npmRebuild": false
   }
 }
