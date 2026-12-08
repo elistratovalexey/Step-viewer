@@ -25,8 +25,11 @@ const HINTS = {
 };
 const ICONS = { dist: '↔', min: '⇢', angle: '∠', circle: '◯' };
 
-function sv(call) { if (window.SV) { try { window.SV[call.fn].apply(null, call.args || []); } catch (e) { toast(e.message, 'err'); } } }
-function js(fn, ...args) { sv({ fn, args }); }
+function js(fn) {
+  if (!window.SV || typeof window.SV[fn] !== 'function') return;
+  const args = Array.prototype.slice.call(arguments, 1);
+  try { window.SV[fn].apply(null, args); } catch (e) { toast(e.message, 'err'); }
+}
 
 function toast(text, kind) {
   const t = document.createElement('div');
@@ -61,10 +64,8 @@ function pushAll() {
   js('setWireframe', S.wire); js('setEdges', S.edges); js('setOrtho', S.ortho);
   js('setGrid', S.grid); js('setDark', S.dark); js('setQuality', S.quality);
   js('setSnap', S.snap); js('setMode', S.mode); js('setSection', S.sec);
-  js('setLimits', limitsPayload());
-  js('setTreeOpen', S.tree);
+  js('setLimits', limitsPayload()); js('setTreeOpen', S.tree);
 }
-
 function chip(el, on) { if (el) el.classList.toggle('on', !!on); }
 function syncDeck() {
   qsa('[data-mode]').forEach(b => chip(b, b.dataset.mode === S.mode));
@@ -140,10 +141,10 @@ function renderProps() {
   const b = $('propsBody');
   b.innerHTML = '';
   if (!S.props) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Модель не загружена'; b.appendChild(e); return; }
-  S.props.forEach(([k, v]) => {
+  S.props.forEach(pair => {
     const r = document.createElement('div'); r.className = 'propRow';
-    const s = document.createElement('span'); s.textContent = k;
-    const t = document.createElement('b'); t.textContent = v;
+    const s = document.createElement('span'); s.textContent = pair[0];
+    const t = document.createElement('b'); t.textContent = pair[1];
     r.append(s, t); b.appendChild(r);
   });
 }
@@ -194,11 +195,11 @@ function settingsDialog() {
     ['sharp', 'Порог острого ребра, градусы (1–89)', S.sharp]
   ];
   const inputs = {};
-  fields.forEach(([k, label, val]) => {
+  fields.forEach(fld => {
     const f = document.createElement('div'); f.className = 'fld';
-    const l = document.createElement('label'); l.textContent = label;
-    const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.value = String(val);
-    f.append(l, i); wrap.appendChild(f); inputs[k] = i;
+    const l = document.createElement('label'); l.textContent = fld[1];
+    const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.value = String(fld[2]);
+    f.append(l, i); wrap.appendChild(f); inputs[fld[0]] = i;
   });
   const note = document.createElement('div'); note.className = 'note';
   note.textContent = 'Если сетка тяжелее лимита, шаг триангуляции укрупняется и разбор повторяется (до 5 попыток). Порог 20° отсекает диагонали триангуляции; для галтелей снизьте до 8–12°. Изменение лимитов модели и рёбер перезагрузит файл.';
@@ -207,8 +208,7 @@ function settingsDialog() {
   dialog('Настройки', wrap, [
     { label: 'По умолчанию', action: () => { S.limits = { model: 1500000, stl: 600000, step: 20000, edges: 400000 }; S.sharp = 20; persist(); js('setLimits', limitsPayload()); syncDeck(); loadCurrent(); toast('Значения сброшены'); } },
     { label: 'Отмена' },
-    {
-      label: 'Сохранить', primary: true, action: () => {
+    { label: 'Сохранить', primary: true, action: () => {
         const num = (i, d, hi) => { const v = parseInt(i.value, 10); return isFinite(v) ? Math.max(0, Math.min(hi, v)) : d; };
         const om = S.limits.model, oe = S.limits.edges;
         S.limits.model = num(inputs.model, S.limits.model, 20000000);
@@ -219,8 +219,7 @@ function settingsDialog() {
         persist(); js('setLimits', limitsPayload()); syncDeck();
         if (om !== S.limits.model || oe !== S.limits.edges) loadCurrent();
         toast('Настройки сохранены', 'ok');
-      }
-    }
+      } }
   ]);
 }
 
@@ -229,11 +228,11 @@ async function aboutDialog() {
   const w = document.createElement('div');
   const g = document.createElement('div'); g.className = 'aboutGrid';
   [['Версия', i.version], ['Electron', i.electron], ['Chromium', i.chrome], ['Ядро', 'OpenCascade WASM'], ['Рендер', 'three.js / WebGL'], ['Папка настроек', i.userData]]
-    .forEach(([k, v]) => { const a = document.createElement('span'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; g.append(a, b); });
+    .forEach(pair => { const a = document.createElement('span'); a.textContent = pair[0]; const b = document.createElement('b'); b.textContent = pair[1]; g.append(a, b); });
   const n = document.createElement('div'); n.className = 'note';
-  n.textContent = 'Все вычисления выполняются локально. Геометрия STEP хранится как B-rep, но импортёр отдаёт только триангуляцию, поэтому радиусы и окружности аппроксимируются по контуру острых рёбер, а экспорт STEP пишет гранёную геометрию (FACETED_BREP), а не исходные NURBS.';
+  n.textContent = 'Все вычисления выполняются локально. Импортёр отдаёт только триангуляцию, поэтому радиусы и окружности аппроксимируются по контуру острых рёбер, а экспорт STEP пишет гранёную геометрию (FACETED_BREP), а не исходные NURBS.';
   w.append(g, n);
-  dialog('STEP Viewer для Windows', w, [{ label: 'Закрыть', primary: true }]);
+  dialog('STEP Viewer', w, [{ label: 'Закрыть', primary: true }]);
 }
 
 function propsDialog() {
@@ -241,7 +240,7 @@ function propsDialog() {
   if (!S.props) { w.textContent = 'Модель не загружена'; }
   else {
     const g = document.createElement('div'); g.className = 'aboutGrid';
-    S.props.forEach(([k, v]) => { const a = document.createElement('span'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; g.append(a, b); });
+    S.props.forEach(pair => { const a = document.createElement('span'); a.textContent = pair[0]; const b = document.createElement('b'); b.textContent = pair[1]; g.append(a, b); });
     w.appendChild(g);
   }
   dialog('Свойства модели', w, [{ label: 'Закрыть', primary: true }]);
@@ -289,10 +288,7 @@ function onEvent(o) {
       toast(o.text || 'Ошибка', 'err');
       status('Ошибка');
       break;
-    case 'select':
-      S.sel = o.index; S.selName = o.name || ''; renderSel();
-      status('Выбрано: ' + S.selName);
-      break;
+    case 'select': S.sel = o.index; S.selName = o.name || ''; renderSel(); status('Выбрано: ' + S.selName); break;
     case 'deselect': S.sel = -1; renderSel(); break;
     case 'treeSelect': status('Узел: ' + o.name + ' · ' + o.count + ' дет.'); break;
     case 'tree': S.tree = !!o.open; syncDeck(); break;
@@ -311,6 +307,23 @@ function onEvent(o) {
       break;
     case 'fileDone': flushExport(o.name || 'export.bin'); break;
   }
+}
+
+async function saveProject() {
+  if (!S.model) { toast('Модель не открыта'); return; }
+  js('requestState');
+  setTimeout(async () => {
+    const base = S.model.name.replace(/\.[^.]+$/, '');
+    const r = await D.saveText(base + '.stepview.json', S.state || '{}', [{ name: 'Проект STEP Viewer', extensions: ['json'] }]);
+    if (r) toast('Проект сохранён: ' + r.path, 'ok');
+  }, 120);
+}
+async function loadProject() {
+  const r = await D.readText();
+  if (!r) return;
+  if (!S.model) { toast('Сначала откройте модель, к которой относится проект', 'err'); return; }
+  try { const parsed = JSON.parse(r.text); js('applyState', parsed); toast('Проект загрушен: ' + r.name, 'ok'); }
+  catch (e) { toast('Файл проекта повреждён', 'err'); }
 }
 
 function wire() {
@@ -361,10 +374,10 @@ function wire() {
   $('btnSelShowAll').onclick = () => { S.visible = S.visible.map(() => true); pushVis(); };
 
   const sw = $('selSwatches');
-  PALETTE.forEach(([name, hex]) => {
+  PALETTE.forEach(p => {
     const b = document.createElement('button');
-    b.className = 'sw'; b.style.background = hex; b.title = name;
-    b.onclick = () => js('setColor', hex);
+    b.className = 'sw'; b.style.background = p[1]; b.title = p[0];
+    b.onclick = () => js('setColor', p[1]);
     sw.appendChild(b);
   });
 
@@ -381,9 +394,9 @@ function wire() {
   });
 
   D.onMenu((id) => {
-    if (id.startsWith('mode:')) { setMode(id.slice(5)); return; }
+    if (id.indexOf('mode:') === 0) { setMode(id.slice(5)); return; }
     const map = {
-      open: openDialog, reload: loadCurrent, saveProject, loadProject,
+      open: openDialog, reload: loadCurrent, saveProject: saveProject, loadProject: loadProject,
       exportStl: () => { S.fileBuf = []; js('exportSTL'); },
       exportStep: () => { S.fileBuf = []; js('exportSTEP'); },
       fit: () => js('fit'), iso: () => js('setView', 'iso'), front: () => js('setView', 'front'),
@@ -397,24 +410,6 @@ function wire() {
   });
 
   window.addEventListener('sv-event', (e) => { try { onEvent(JSON.parse(e.detail)); } catch (err) { console.error(err); } });
-  window.addEventListener('resize', () => window.dispatchEvent(new Event('resize')));
-}
-
-async function saveProject() {
-  if (!S.model) { toast('Модель не открыта'); return; }
-  js('requestState');
-  setTimeout(async () => {
-    const base = S.model.name.replace(/\.[^.]+$/, '');
-    const r = await D.saveText(base + '.stepview.json', S.state || '{}', [{ name: 'Проект STEP Viewer', extensions: ['json'] }]);
-    if (r) toast('Проект сохранён: ' + r.path, 'ok');
-  }, 120);
-}
-async function loadProject() {
-  const r = await D.readText();
-  if (!r) return;
-  if (!S.model) { toast('Сначала откройте модель, к которой относится проект', 'err'); return; }
-  try { JSON.parse(r.text); js('applyState', JSON.parse(r.text)); toast('Проект загрушен: ' + r.name, 'ok'); }
-  catch (e) { toast('Файл проекта повреждён', 'err'); }
 }
 
 (async function init() {

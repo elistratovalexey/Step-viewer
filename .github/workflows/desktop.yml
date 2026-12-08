@@ -1,16 +1,26 @@
-name: Build Windows
+name: Build Desktop
 
 on:
   push:
     paths:
       - 'desktop/**'
       - 'app/src/main/assets/viewer/**'
-      - '.github/workflows/windows.yml'
+      - '.github/workflows/desktop.yml'
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows
+            script: dist:win
+          - os: ubuntu-24.04
+            label: Ubuntu
+            script: dist:linux
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
@@ -32,7 +42,12 @@ jobs:
           cp node_modules/occt-import-js/dist/occt-import-js.wasm desktop/renderer/lib/
           cp node_modules/three/build/three.module.js             desktop/renderer/lib/
           cp node_modules/three/examples/jsm/controls/OrbitControls.js desktop/renderer/lib/addons/controls/
-          ls -l desktop/renderer desktop/renderer/lib
+
+      - name: Install packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fakeroot dpkg-dev libarchive-tools
 
       - name: Install Electron toolchain
         working-directory: desktop
@@ -42,24 +57,27 @@ jobs:
         working-directory: desktop
         run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
 
-      - name: Generate application icon
+      - name: Generate icons
         working-directory: desktop
         run: node build/make-icon.cjs
 
-      - name: Build installer and portable exe
+      - name: Build packages
         working-directory: desktop
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run dist
+        run: npm run ${{ matrix.script }}
 
       - name: Collect artifacts
         run: |
           mkdir -p out
-          cp desktop/dist/*.exe out/ || true
+          cp desktop/dist/*.exe out/ 2>/dev/null || true
+          cp desktop/dist/*.deb out/ 2>/dev/null || true
+          cp desktop/dist/*.AppImage out/ 2>/dev/null || true
+          cp desktop/dist/*.tar.gz out/ 2>/dev/null || true
           ls -l out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: StepViewer-Windows-1.0.${{ github.run_number }}
-          path: out/*.exe
+          name: StepViewer-${{ matrix.label }}-1.0.${{ github.run_number }}
+          path: out/*
           if-no-files-found: error

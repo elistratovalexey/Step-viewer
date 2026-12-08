@@ -1,17 +1,19 @@
-const { app, BrowserWindow, protocol, ipcMain, dialog, Menu, shell, net } = require('electron');
+const { app, BrowserWindow, protocol, ipcMain, dialog, Menu, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = require('fs/promises');
 const { Readable } = require('stream');
-const { pathToFileURL } = require('url');
 
-const RENDERER = path.join(__dirname, 'renderer');
-const MODEL_EXT = ['step', 'stp', 'iges', 'igs', 'brep'];
+if (process.platform === 'linux' && (process.env.APPIMAGE || process.env.STEPVIEWER_NO_SANDBOX === '1')) {
+  app.commandLine.appendSwitch('no-sandbox');
+}
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
 ]);
 
+const RENDERER = path.join(__dirname, 'renderer');
+const MODEL_EXT = ['step', 'stp', 'iges', 'igs', 'brep'];
 const state = { modelPath: null, win: null };
 let store = { settings: {}, recent: [], bounds: null };
 
@@ -77,7 +79,7 @@ function createWindow() {
     minWidth: 1024, minHeight: 680,
     backgroundColor: '#0b0f15',
     show: false,
-    icon: path.join(__dirname, 'build', 'icon.ico'),
+    icon: path.join(__dirname, 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

@@ -53,8 +53,7 @@ function render(size) {
       const i = (y * size + x) * 4;
       const cx = Math.max(Math.abs(u - 0.5) - (0.5 - R), 0);
       const cy = Math.max(Math.abs(v - 0.5) - (0.5 - R), 0);
-      const outside = Math.hypot(cx, cy) > R;
-      if (outside) { buf[i + 3] = 0; continue; }
+      if (Math.hypot(cx, cy) > R) { buf[i + 3] = 0; continue; }
       let r = Math.round(16 + 10 * (1 - v)), g = Math.round(24 + 14 * (1 - v)), b = Math.round(34 + 22 * (1 - v));
       if (inPoly(u, v, fTop)) { r = 96; g = 165; b = 250; }
       else if (inPoly(u, v, fLeft)) { r = 29; g = 78; b = 216; }
@@ -66,13 +65,15 @@ function render(size) {
         distSeg(u, v, ur[0], ur[1], ct[0], ct[1])
       );
       if (dEdge < 0.022) { r = 245; g = 165; b = 36; }
-      const dC = Math.hypot(u - ct[0], v - ct[1]);
-      if (dC < 0.045) { r = 255; g = 214; b = 120; }
+      if (Math.hypot(u - ct[0], v - ct[1]) < 0.045) { r = 255; g = 214; b = 120; }
       buf[i] = r; buf[i + 1] = g; buf[i + 2] = b; buf[i + 3] = 255;
     }
   }
   return buf;
 }
+
+const outDir = __dirname;
+fs.mkdirSync(outDir, { recursive: true });
 
 const sizes = [16, 24, 32, 48, 64, 128, 256];
 const images = sizes.map(s => ({ size: s, data: png(s, render(s)) }));
@@ -89,8 +90,15 @@ images.forEach(im => {
   e.writeUInt32LE(im.data.length, 8); e.writeUInt32LE(offset, 12);
   entries.push(e); offset += im.data.length;
 });
-const ico = Buffer.concat([header].concat(entries, images.map(i => i.data)));
-const out = path.join(__dirname, 'icon.ico');
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, ico);
-console.log('icon.ico written:', ico.length, 'bytes,', images.length, 'sizes');
+fs.writeFileSync(path.join(outDir, 'icon.ico'), Buffer.concat([header].concat(entries, images.map(i => i.data))));
+console.log('icon.ico written');
+
+fs.writeFileSync(path.join(outDir, 'icon.png'), png(512, render(512)));
+console.log('icon.png written (512x512)');
+
+const iconsDir = path.join(outDir, 'icons');
+fs.mkdirSync(iconsDir, { recursive: true });
+[16, 32, 64, 128, 256, 512].forEach(s => {
+  fs.writeFileSync(path.join(iconsDir, s + 'x' + s + '.png'), png(s, render(s)));
+});
+console.log('icons/ written');

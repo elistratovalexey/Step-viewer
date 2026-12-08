@@ -2,14 +2,19 @@
   "name": "step-viewer-desktop",
   "productName": "STEP Viewer",
   "version": "1.0.0",
-  "description": "Offline STEP / IGES / BREP viewer with measurements",
-  "author": "StepViewer",
+  "description": "Offline STEP / IGES / BREP viewer with assembly tree, snapping and measurements",
+  "author": {
+    "name": "Alex Elistratov",
+    "email": "elistratov.alexey@gmail.com"
+  },
   "license": "MIT",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
     "icon": "node build/make-icon.cjs",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win --x64",
+    "dist:win": "electron-builder --win --x64",
+    "dist:linux": "electron-builder --linux --x64"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -20,7 +25,7 @@
     "productName": "STEP Viewer",
     "publish": null,
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.cjs", "preload.cjs", "renderer/**/*", "build/icon.ico"],
+    "files": ["main.cjs", "preload.cjs", "renderer/**/*", "build/icon.ico", "build/icon.png"],
     "asarUnpack": ["renderer/lib/*.wasm"],
     "win": {
       "icon": "build/icon.ico",
@@ -39,6 +44,45 @@
       "shortcutName": "STEP Viewer",
       "deleteAppDataOnUninstall": false
     },
-    "portable": { "artifactName": "StepViewer-${version}-portable.${ext}" }
+    "portable": { "artifactName": "StepViewer-${version}-portable.${ext}" },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Graphics",
+      "synopsis": "Offline STEP / IGES / BREP CAD viewer",
+      "description": "Viewer for STEP, IGES and BREP models with assembly tree, vertex and edge snapping, distance, angle, minimum-distance and radius measurements, section planes and STL/STEP export. All processing is local.",
+      "maintainer": "Alex Elistratov <elistratov.alexey@gmail.com>",
+      "target": [
+        { "target": "deb", "arch": ["x64"] },
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "tar.gz", "arch": ["x64"] }
+      ],
+      "desktop": {
+        "entry": {
+          "Name": "STEP Viewer",
+          "Comment": "Просмотр STEP / IGES / BREP с измерениями",
+          "GenericName": "CAD Viewer",
+          "Categories": "Graphics;Engineering;Science;",
+          "MimeType": "model/step;application/step;application/octet-stream;",
+          "StartupWMClass": "STEP Viewer",
+          "Terminal": "false"
+        }
+      },
+      "artifactName": "StepViewer-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "compression": "xz",
+      "depends": [
+        "libgtk-3-0 | libgtk-3-0t64",
+        "libnss3",
+        "libxss1 | libxss1t64",
+        "libxtst6 | libxtst6t64",
+        "libatspi2.0-0 | libatspi2.0-0t64",
+        "libnotify4 | libnotify4t64",
+        "libsecret-1-0 | libsecret-1-0t64",
+        "libuuid1",
+        "xdg-utils"
+      ]
+    },
+    "appImage": { "artifactName": "StepViewer-${version}-${arch}.${ext}" }
   }
 }

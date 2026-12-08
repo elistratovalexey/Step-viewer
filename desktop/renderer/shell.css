@@ -150,7 +150,7 @@ button,input,select{font-family:inherit}
   background:rgba(47,129,247,.1);box-shadow:0 0 50px rgba(47,129,247,.25)}
 
 #deck{flex:none;padding:8px 12px 6px;background:linear-gradient(180deg,#0f1721,#0b1119);border-top:1px solid var(--line)}
-.deckRow{display:flex;align-items:center;gap:7px;padding:3px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.deckRow{display:flex;align-items:center;gap:7px;padding:3px 0;overflow-x:auto;overflow-y:hidden}
 .deckRow::-webkit-scrollbar{height:6px}
 .rowLabel{flex:none;width:62px;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
 .seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
@@ -209,7 +209,6 @@ input[type=range].wide-range::-webkit-slider-thumb{border-color:var(--red)}
 .toast.err{border-color:var(--red);color:#ffd7de}
 .toast.ok{border-color:var(--emerald)}
 @keyframes tin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-.veil{position:fixed;inset:0;z-index:40}
 
 @media (max-width:1280px){ #leftDock{width:250px} #rightDock{width:264px} }
 @media (max-width:1080px){ #rightDock{display:none} }
