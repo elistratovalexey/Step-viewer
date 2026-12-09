@@ -1,8 +1,9 @@
 #!/bin/sh
 set -e
-SANDBOX="/opt/STEP Viewer/chrome-sandbox"
-if [ -f "$SANDBOX" ]; then
-  chown root:root "$SANDBOX"
-  chmod 4755 "$SANDBOX"
-fi
+for D in "/opt/StepViewer" "/opt/STEP Viewer"; do
+  if [ -f "$D/chrome-sandbox" ]; then
+    chown root:root "$D/chrome-sandbox"
+    chmod 4755 "$D/chrome-sandbox"
+  fi
+done
 exit 0

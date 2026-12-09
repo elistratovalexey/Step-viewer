@@ -1,6 +1,6 @@
 {
   "name": "step-viewer-desktop",
-  "productName": "STEP Viewer",
+  "productName": "StepViewer",
   "version": "1.0.0",
   "description": "Offline STEP / IGES / BREP viewer with assembly tree, snapping and measurements",
   "author": {
@@ -23,7 +23,7 @@
   },
   "build": {
     "appId": "com.stepviewer.desktop",
-    "productName": "STEP Viewer",
+    "productName": "StepViewer",
     "publish": null,
     "directories": {
       "output": "dist",
@@ -90,7 +90,7 @@
           "GenericName": "CAD Viewer",
           "Categories": "Graphics;Engineering;Science;",
           "MimeType": "model/step;application/step;application/octet-stream;",
-          "StartupWMClass": "STEP Viewer",
+          "StartupWMClass": "StepViewer",
           "Terminal": "false"
         }
       },
