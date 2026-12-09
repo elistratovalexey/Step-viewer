@@ -108,7 +108,8 @@
         "libsecret-1-0 | libsecret-1-0t64",
         "libuuid1",
         "xdg-utils"
-      ]
+      ],
+      "afterInstall": "build/linux-after-install.sh"
     },
     "appImage": {
       "artifactName": "StepViewer-${version}-${arch}.${ext}"
